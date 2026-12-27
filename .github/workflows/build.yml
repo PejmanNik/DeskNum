@@ -14,6 +14,7 @@ jobs:
   build:
     runs-on: xcode-27  # arm64 macOS 27, the only runner with the macOS 27 SDK
     timeout-minutes: 15
+    environment: Prod  # holds the signing secrets
     steps:
       - uses: actions/checkout@v7
       - run: ./build.sh test

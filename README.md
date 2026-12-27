@@ -56,7 +56,6 @@ the suggested way. To use the download anyway:
 5. Allow DeskNum in **System Settings > Privacy & Security**. The list's name depends on your macOS version:
    - macOS 27.3 and later: **System & App Protection Override**
    - macOS 27.0 to 27.2: **Device Control and Data Access**
-   - macOS 26 and earlier: **Accessibility**
 
 ## Shortcuts
 
@@ -133,8 +132,8 @@ rm key.pem
 The second command asks you to choose a password:
 
 ```sh
-base64 -i desknum.p12 | gh secret set SIGNING_P12 --repo PejmanNik/DeskNum
-gh secret set SIGNING_PASSWORD --repo PejmanNik/DeskNum
+base64 -i desknum.p12 | gh secret set SIGNING_P12 --env Prod --repo PejmanNik/DeskNum
+gh secret set SIGNING_PASSWORD --env Prod --repo PejmanNik/DeskNum
 ```
 
 ## Uninstall
