@@ -1,0 +1,57 @@
+# Builds DeskNum.pkg. A v* tag publishes it as a GitHub release.
+# A manual run only attaches it to the run.
+name: Build
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write  # to create the release
+
+jobs:
+  build:
+    runs-on: xcode-27  # arm64 macOS 27, the only runner with the macOS 27 SDK
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./build.sh test
+      # The same certificate every time keeps the Accessibility grant across updates.
+      - name: Import signing certificate
+        env:
+          SIGNING_P12: ${{ secrets.SIGNING_P12 }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: |
+          if [ -z "$SIGNING_P12" ]; then
+            if [ "$GITHUB_REF_TYPE" = tag ]; then
+              echo "::error::A release needs the SIGNING_P12 and SIGNING_PASSWORD secrets. See the README."
+              exit 1
+            fi
+            echo "::warning::No SIGNING_P12 secret, so this build is ad-hoc signed."
+            exit 0
+          fi
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          password=$(uuidgen)
+          printf %s "$SIGNING_P12" | base64 -D > "$RUNNER_TEMP/signing.p12"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings "$keychain"  # no auto-lock
+          security unlock-keychain -p "$password" "$keychain"
+          security import "$RUNNER_TEMP/signing.p12" -k "$keychain" -P "$SIGNING_PASSWORD" -T /usr/bin/codesign
+          rm "$RUNNER_TEMP/signing.p12"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" > /dev/null
+          identity=$(security find-identity -p codesigning "$keychain" | awk '/1\)/ {print $2; exit}')
+          [ -n "$identity" ] || { echo "::error::SIGNING_P12 has no code signing identity."; exit 1; }
+          echo "SIGN_IDENTITY=$identity" >> "$GITHUB_ENV"
+          echo "SIGN_KEYCHAIN=$keychain" >> "$GITHUB_ENV"
+      - run: ./build.sh pkg
+      - uses: actions/upload-artifact@v7
+        with:
+          path: build/DeskNum.pkg
+          archive: false  # it is a single file
+          if-no-files-found: error
+      - name: Publish release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" build/DeskNum.pkg --verify-tag --generate-notes

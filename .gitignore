@@ -1,0 +1,17 @@
+# Build output
+build/
+*.dSYM/
+
+# Signing keys
+*.p12
+*.pem
+
+# macOS
+.DS_Store
+
+# Editors and local tool settings
+.vscode/
+.idea/
+*.swp
+xcuserdata/
+.claude/settings.local.json

@@ -1,0 +1,12 @@
+# Text files use LF everywhere. build.sh does not run with CRLF.
+* text=auto eol=lf
+
+*.swift text diff=swift
+*.sh    text
+*.plist text
+*.md    text diff=markdown
+
+*.icns binary
+*.png  binary
+*.webp binary
+*.dmg  binary
