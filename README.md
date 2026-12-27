@@ -34,7 +34,9 @@ Needs the Xcode command line tools.
    ```
 
    This builds DeskNum, puts it in `/Applications`, and starts it.
-2. Allow DeskNum in **System Settings > Privacy & Security > Accessibility**.
+2. Allow DeskNum in **System Settings > Privacy & Security**. The list's name depends on your macOS version:
+   - macOS 27.3 and later: **System & App Protection Override**
+   - macOS 27.0 to 27.2: **Device Control and Data Access**
 3. Optional: turn on **Start at Login** in the DeskNum menu.
 
 To get a disk image instead, run `./build.sh dmg`, open `build/DeskNum.dmg`, and
@@ -51,7 +53,10 @@ the suggested way. To use the download anyway:
 2. Open `DeskNum.pkg`, and close the warning.
 3. Go to **System Settings > Privacy & Security** and click **Open Anyway**.
 4. Follow the installer, then open DeskNum from Applications.
-5. Allow DeskNum in **System Settings > Privacy & Security > Accessibility**.
+5. Allow DeskNum in **System Settings > Privacy & Security**. The list's name depends on your macOS version:
+   - macOS 27.3 and later: **System & App Protection Override**
+   - macOS 27.0 to 27.2: **Device Control and Data Access**
+   - macOS 26 and earlier: **Accessibility**
 
 ## Shortcuts
 
